@@ -12,7 +12,7 @@ const httpsAgent = new https.Agent({
  * This handles CORS issues by acting as a server-side proxy
  */
 export async function GET(request: NextRequest) {
-    const tokenUrl = "https://hoadondientu.gdt.gov.vn:30000/captcha";
+    const tokenUrl = "https://hoadondientu.gdt.gov.vn/api/captcha";
 
     try {
         // Add timestamp to prevent caching and get fresh token
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
                     key: null,
                     content: null,
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
                 key: null,
                 content: null,
             },
-            { status: statusCode }
+            { status: statusCode },
         );
     }
 }

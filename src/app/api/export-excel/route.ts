@@ -17,19 +17,19 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
         const exportPromises = statuses.map(async (status) => {
             // Determine endpoint for each status
             let baseEndpoint: string;
-            if (status === "6" || status === "8") {
-                // For status 6 and 8, use the sco-query endpoint
+            if (status === "8") {
+                // For status 8, use the sco-query endpoint
                 baseEndpoint =
-                    "https://hoadondientu.gdt.gov.vn:30000/sco-query/invoices/export-excel-sold";
+                    "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/export-excel-sold";
             } else {
-                // For status 5 and other statuses, use the query endpoint
+                // For status 5 or 6 and other statuses, use the query endpoint
                 baseEndpoint =
-                    "https://hoadondientu.gdt.gov.vn:30000/query/invoices/export-excel-sold";
+                    "https://hoadondientu.gdt.gov.vn/api/query/invoices/export-excel-sold";
             }
 
             // Build URL with parameters
             const urlParams = new URLSearchParams();
-            urlParams.append("sort", "tdlap:desc,khmshdon:asc,shdon:desc");
+            urlParams.append("sort", "tdlap:desc");
             urlParams.append("type", "purchase");
 
             // Add search parameter with status filter
@@ -74,7 +74,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
         const successfulExports = results
             .filter(
                 (result): result is PromiseFulfilledResult<any> =>
-                    result.status === "fulfilled" && result.value.success
+                    result.status === "fulfilled" && result.value.success,
             )
             .map((result) => result.value);
 
@@ -85,7 +85,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: 500 }
+                { status: 500 },
             );
         }
 
@@ -109,7 +109,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
 
         console.log(
             `Successfully exported ${successfulExports.length} status files:`,
-            statusList
+            statusList,
         );
 
         return new NextResponse(firstExport.buffer, {
@@ -122,7 +122,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                 "X-Export-Info": JSON.stringify({
                     message: `Successfully exported ${successfulExports.length} status files. This file contains data for status ${firstExport.status}. Please run separate exports for other statuses if needed.`,
                     exportedStatuses: successfulExports.map(
-                        (exp) => exp.status
+                        (exp) => exp.status,
                     ),
                     totalExports: successfulExports.length,
                 }),
@@ -141,7 +141,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -153,19 +153,11 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                 success: false,
                 timestamp: new Date().toISOString(),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }
 
-/**
- * API route to export invoices to Excel from Vietnamese Tax Authority
- * Routes to different endpoints based on invoice status:
- * - Status 6 and 8: sco-query/invoices/export-excel-sold endpoint
- * - Status 5: query/invoices/export-excel-sold endpoint
- * - Other statuses: query/invoices/export-excel-sold endpoint
- * - All Statuses: Makes requests to all three endpoints
- */
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
@@ -179,7 +171,7 @@ export async function POST(request: NextRequest) {
                     required: ["token"],
                     success: false,
                 },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
@@ -198,19 +190,19 @@ export async function POST(request: NextRequest) {
 
         // Determine the correct endpoint based on status
         let baseEndpoint: string;
-        if (status === "6" || status === "8") {
-            // For status 6 and 8, use the sco-query endpoint
+        if (status === "8") {
+            // For status 8, use the sco-query endpoint
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/sco-query/invoices/export-excel-sold";
+                "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/export-excel-sold";
         } else {
-            // For status 5 and other statuses, use the query endpoint
+            // For status 5 or 6 and other statuses, use the query endpoint
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/query/invoices/export-excel-sold";
+                "https://hoadondientu.gdt.gov.vn/api/query/invoices/export-excel-sold";
         }
         const urlParams = new URLSearchParams();
 
         // Add required parameters
-        urlParams.append("sort", "tdlap:desc,khmshdon:asc,shdon:desc");
+        urlParams.append("sort", "tdlap:desc");
         urlParams.append("type", "purchase");
 
         // Add search parameter if provided
@@ -232,7 +224,7 @@ export async function POST(request: NextRequest) {
                 hasToken: !!token,
                 tokenLength: token.length,
                 queryParams: urlParams.toString(),
-            }
+            },
         );
 
         // Send export request to Vietnamese Tax Authority using axios
@@ -279,7 +271,7 @@ export async function POST(request: NextRequest) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -291,7 +283,7 @@ export async function POST(request: NextRequest) {
                 success: false,
                 timestamp: new Date().toISOString(),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

@@ -31,23 +31,21 @@ interface ExcelFileData {
 async function downloadExcelForStatus(
     token: string,
     status: string,
-    queryParams: { search?: string }
+    queryParams: { search?: string },
 ): Promise<{ success: boolean; buffer?: ArrayBuffer; error?: string }> {
     try {
         // Determine endpoint for each status
         let baseEndpoint: string;
-        if (status === "6" || status === "8") {
-            // For status 6 and 8, use the sco-query endpoint
+        if (status === "8") {
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/sco-query/invoices/export-excel-sold";
+                "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/export-excel-sold";
         } else {
-            // For status 5 and other statuses, use the query endpoint
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/query/invoices/export-excel-sold";
+                "https://hoadondientu.gdt.gov.vn/api/query/invoices/export-excel-sold";
         }
 
         const urlParams = new URLSearchParams();
-        urlParams.append("sort", "tdlap:desc,khmshdon:asc,shdon:desc");
+        urlParams.append("sort", "tdlap:desc");
         urlParams.append("type", "purchase");
 
         if (queryParams?.search) {
@@ -132,17 +130,17 @@ function combineExcelFiles(excelFiles: ExcelFileData[]): ArrayBuffer {
                 XLSX.utils.book_append_sheet(
                     combinedWorkbook,
                     worksheet,
-                    worksheetName
+                    worksheetName,
                 );
 
                 console.log(
-                    `Added worksheet "${worksheetName}" from status ${fileData.status}`
+                    `Added worksheet "${worksheetName}" from status ${fileData.status}`,
                 );
             }
         } catch (error) {
             console.error(
                 `Error processing Excel file for status ${fileData.status}:`,
-                error
+                error,
             );
         }
     });
@@ -192,7 +190,7 @@ export async function POST(request: NextRequest) {
                     required: ["token"],
                     success: false,
                 },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
@@ -209,7 +207,7 @@ export async function POST(request: NextRequest) {
             const result = await downloadExcelForStatus(
                 token,
                 status,
-                queryParams
+                queryParams,
             );
 
             if (result.success && result.buffer) {
@@ -232,10 +230,10 @@ export async function POST(request: NextRequest) {
         const successfulDownloads: ExcelFileData[] = results
             .filter(
                 (
-                    result
+                    result,
                 ): result is PromiseFulfilledResult<
                     ExcelFileData & { success: true }
-                > => result.status === "fulfilled" && result.value.success
+                > => result.status === "fulfilled" && result.value.success,
             )
             .map((result) => result.value);
 
@@ -246,12 +244,12 @@ export async function POST(request: NextRequest) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: 500 }
+                { status: 500 },
             );
         }
 
         console.log(
-            `Successfully downloaded ${successfulDownloads.length} Excel files`
+            `Successfully downloaded ${successfulDownloads.length} Excel files`,
         );
 
         // Combine the Excel files into a single workbook
@@ -283,7 +281,7 @@ export async function POST(request: NextRequest) {
                 success: false,
                 timestamp: new Date().toISOString(),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }
