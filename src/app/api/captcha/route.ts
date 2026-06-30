@@ -13,7 +13,7 @@ const httpsAgent = new https.Agent({
  * This handles CORS issues and SSL certificate errors by using a server-side proxy.
  */
 export async function GET(request: NextRequest) {
-    const captchaUrl = "https://hoadondientu.gdt.gov.vn:30000/captcha";
+    const captchaUrl = "https://hoadondientu.gdt.gov.vn/api/captcha";
 
     try {
         // Add timestamp to prevent caching and get a fresh captcha
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
         } else {
             // This case handles if the JSON response is not in the expected format.
             throw new Error(
-                "Invalid JSON response from captcha service: missing or invalid 'content' field"
+                "Invalid JSON response from captcha service: missing or invalid 'content' field",
             );
         }
     } catch (error) {
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
                     // Provide status from the remote server if available
                     status: error.response?.status || 500,
                 },
-                { status: error.response?.status || 502 } // 502 Bad Gateway is appropriate
+                { status: error.response?.status || 502 }, // 502 Bad Gateway is appropriate
             );
         }
 
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
                 error: "An unknown error occurred while fetching the captcha.",
                 details: error instanceof Error ? error.message : "Unknown",
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

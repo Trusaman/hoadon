@@ -20,11 +20,11 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
             if (status === "6" || status === "8") {
                 // For status 6 and 8, use the sco-query endpoint
                 baseEndpoint =
-                    "https://hoadondientu.gdt.gov.vn:30000/sco-query/invoices/export-excel-sold";
+                    "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/export-excel-sold";
             } else {
                 // For status 5 and other statuses, use the query endpoint
                 baseEndpoint =
-                    "https://hoadondientu.gdt.gov.vn:30000/query/invoices/export-excel-sold";
+                    "https://hoadondientu.gdt.gov.vn/api/query/invoices/export-excel-sold";
             }
 
             // Build URL with parameters
@@ -74,7 +74,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
         const successfulExports = results
             .filter(
                 (result): result is PromiseFulfilledResult<any> =>
-                    result.status === "fulfilled" && result.value.success
+                    result.status === "fulfilled" && result.value.success,
             )
             .map((result) => result.value);
 
@@ -85,7 +85,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: 500 }
+                { status: 500 },
             );
         }
 
@@ -109,7 +109,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
 
         console.log(
             `Successfully exported ${successfulExports.length} status files:`,
-            statusList
+            statusList,
         );
 
         return new NextResponse(firstExport.buffer, {
@@ -122,7 +122,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                 "X-Export-Info": JSON.stringify({
                     message: `Successfully exported ${successfulExports.length} status files. This file contains data for status ${firstExport.status}. Please run separate exports for other statuses if needed.`,
                     exportedStatuses: successfulExports.map(
-                        (exp) => exp.status
+                        (exp) => exp.status,
                     ),
                     totalExports: successfulExports.length,
                 }),
@@ -141,7 +141,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -153,7 +153,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                 success: false,
                 timestamp: new Date().toISOString(),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }
@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
                     required: ["token"],
                     success: false,
                 },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
@@ -232,7 +232,7 @@ export async function POST(request: NextRequest) {
                 hasToken: !!token,
                 tokenLength: token.length,
                 queryParams: urlParams.toString(),
-            }
+            },
         );
 
         // Send export request to Vietnamese Tax Authority using axios
@@ -279,7 +279,7 @@ export async function POST(request: NextRequest) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -291,7 +291,7 @@ export async function POST(request: NextRequest) {
                 success: false,
                 timestamp: new Date().toISOString(),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

@@ -30,12 +30,12 @@ export async function POST(request: NextRequest) {
                     },
                     success: false,
                 },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
         const authUrl =
-            "https://hoadondientu.gdt.gov.vn:30000/security-taxpayer/authenticate";
+            "https://hoadondientu.gdt.gov.vn/api/security-taxpayer/authenticate";
 
         // Prepare authentication payload
         const authPayload = {
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
                 timestamp: new Date().toISOString(),
                 success: false,
             },
-            { status: statusCode }
+            { status: statusCode },
         );
     }
 }

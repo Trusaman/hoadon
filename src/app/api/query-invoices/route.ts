@@ -27,15 +27,15 @@ export async function POST(request: NextRequest) {
                     required: ["token"],
                     success: false,
                 },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
         // Default query parameters for invoice search
         const defaultParams = {
-            sort: "tdlap:desc,khmshdon:asc,shdon:desc",
+            sort: "tdlap:desc",
             size: "15",
-            search: "tdlap=ge=06/01/2025T00:00:00;tdlap=le=06/01/2025T23:59:59;ttxly==5",
+            search: "tdlap=ge=06/01/2026T00:00:00;tdlap=le=31/01/2026T23:59:59;ttxly==5",
         };
 
         // Merge with provided query parameters
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
             // Check if the search query already contains a status filter (ttxly)
             const searchParts = finalParams.search.split(";");
             const hasStatusFilter = searchParts.some((part: string) =>
-                part.includes("ttxly==")
+                part.includes("ttxly=="),
             );
 
             if (!hasStatusFilter) {
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
                 // Replace existing status filter with the provided status
                 finalParams.search = searchParts
                     .map((part: string) =>
-                        part.includes("ttxly==") ? `ttxly==${status}` : part
+                        part.includes("ttxly==") ? `ttxly==${status}` : part,
                     )
                     .join(";");
             }
@@ -67,15 +67,15 @@ export async function POST(request: NextRequest) {
         if (status === "8") {
             // For status 8 (Cục Thuế đã nhận hóa đơn có mã khởi tạo từ máy tính tiền)
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/sco-query/invoices/purchase";
+                "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/purchase";
         } else if (status === "5" || status === "6") {
             // For status 5 and 6 (Đã cấp mã hóa đơn), use the query/invoices/purchase endpoint
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/query/invoices/purchase";
+                "https://hoadondientu.gdt.gov.vn/api/query/invoices/purchase";
         } else {
             // For other statuses or undefined status, use the query/invoices/purchase endpoint
             baseEndpoint =
-                "https://hoadondientu.gdt.gov.vn:30000/query/invoices/purchase";
+                "https://hoadondientu.gdt.gov.vn/api/query/invoices/purchase";
         }
 
         // Build query string
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
                     success: false,
                     timestamp: new Date().toISOString(),
                 },
-                { status: error.response?.status || 502 }
+                { status: error.response?.status || 502 },
             );
         }
 
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
                 timestamp: new Date().toISOString(),
                 success: false,
             },
-            { status: statusCode }
+            { status: statusCode },
         );
     }
 }
