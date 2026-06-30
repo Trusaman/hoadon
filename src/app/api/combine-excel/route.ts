@@ -25,6 +25,26 @@ interface ExcelFileData {
     filename: string;
 }
 
+function buildStatusSearch(search: string | undefined, status: string): string {
+    const statusFilter = `ttxly==${status}`;
+    const searchParts =
+        search
+            ?.split(";")
+            .map((part) => part.trim())
+            .filter((part) => part.length > 0) ?? [];
+
+    if (searchParts.length === 0) return statusFilter;
+
+    const normalizedSearchParts = searchParts.map((part) =>
+        part.startsWith("ttxly==") ? statusFilter : part,
+    );
+
+    return [
+        ...normalizedSearchParts,
+        ...(normalizedSearchParts.includes(statusFilter) ? [] : [statusFilter]),
+    ].join(";");
+}
+
 /**
  * Download Excel file from a specific status endpoint
  */
@@ -48,11 +68,7 @@ async function downloadExcelForStatus(
         urlParams.append("sort", "tdlap:desc");
         urlParams.append("type", "purchase");
 
-        if (queryParams?.search) {
-            urlParams.append("search", queryParams.search);
-        } else {
-            urlParams.append("search", "");
-        }
+        urlParams.append("search", buildStatusSearch(queryParams?.search, status));
 
         const exportUrl = `${baseEndpoint}?${urlParams.toString()}`;
 
