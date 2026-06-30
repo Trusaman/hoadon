@@ -43,7 +43,7 @@ export default function AuthenticatePage() {
 
     // Captcha state
     const [captchaData, setCaptchaData] = useState<CaptchaResponse | null>(
-        null
+        null,
     );
     const [captchaLoading, setCaptchaLoading] = useState(false);
     const [captchaError, setCaptchaError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function AuthenticatePage() {
     // Authentication state
     const [authenticating, setAuthenticating] = useState(false);
     const [authResult, setAuthResult] = useState<AuthenticationResponse | null>(
-        null
+        null,
     );
     const [authError, setAuthError] = useState<string | null>(null);
 
@@ -124,7 +124,7 @@ export default function AuthenticatePage() {
             setCaptchaError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred"
+                    : "Unknown error occurred",
             );
         } finally {
             setCaptchaLoading(false);
@@ -153,7 +153,7 @@ export default function AuthenticatePage() {
             setSolverError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred while solving"
+                    : "Unknown error occurred while solving",
             );
         } finally {
             setSolving(false);
@@ -202,7 +202,7 @@ export default function AuthenticatePage() {
             setAuthError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred"
+                    : "Unknown error occurred",
             );
         } finally {
             setAuthenticating(false);
@@ -245,7 +245,7 @@ export default function AuthenticatePage() {
                     const response = await queryAllStatusInvoices({
                         token: authResult!.token!,
                         queryParams: {
-                            sort: "tdlap:desc,khmshdon:asc,shdon:desc",
+                            sort: "tdlap:desc",
                             size: "15",
                             search: searchQuery,
                         },
@@ -256,7 +256,7 @@ export default function AuthenticatePage() {
                     if (!response.success) {
                         setInvoiceError(
                             response.error ||
-                                "Failed to query invoices from all status endpoints"
+                                "Failed to query invoices from all status endpoints",
                         );
                     }
                 } else {
@@ -265,7 +265,7 @@ export default function AuthenticatePage() {
                         token: authResult!.token!,
                         status: searchParams.status, // Pass the current status to determine endpoint
                         queryParams: {
-                            sort: "tdlap:desc,khmshdon:asc,shdon:desc",
+                            sort: "tdlap:desc",
                             size: "15",
                             search: searchQuery,
                         },
@@ -275,7 +275,7 @@ export default function AuthenticatePage() {
 
                     if (!response.success) {
                         setInvoiceError(
-                            response.error || "Invoice query failed"
+                            response.error || "Invoice query failed",
                         );
                     }
                 }
@@ -284,7 +284,7 @@ export default function AuthenticatePage() {
             setInvoiceError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred"
+                    : "Unknown error occurred",
             );
         } finally {
             setQueryingInvoices(false);
@@ -300,7 +300,7 @@ export default function AuthenticatePage() {
 
         if (useSampleData) {
             setDownloadError(
-                "Excel export is not available for sample data. Please switch to Live API mode."
+                "Excel export is not available for sample data. Please switch to Live API mode.",
             );
             return;
         }
@@ -325,7 +325,7 @@ export default function AuthenticatePage() {
 
                 if (result.success && result.results.length > 0) {
                     const successfulExports = result.results.filter(
-                        (r) => r.success
+                        (r) => r.success,
                     );
 
                     if (successfulExports.length === 0) {
@@ -338,7 +338,7 @@ export default function AuthenticatePage() {
                         if (exportResult.blob) {
                             setTimeout(() => {
                                 const url = window.URL.createObjectURL(
-                                    exportResult.blob!
+                                    exportResult.blob!,
                                 );
                                 const link = document.createElement("a");
                                 link.href = url;
@@ -355,19 +355,19 @@ export default function AuthenticatePage() {
 
                     // Show success message with details
                     const failedExports = result.results.filter(
-                        (r) => !r.success
+                        (r) => !r.success,
                     );
                     if (failedExports.length > 0) {
                         const failedStatuses = failedExports
                             .map((r) => r.status)
                             .join(", ");
                         setDownloadError(
-                            `Downloaded ${successfulExports.length} files successfully. Failed to export statuses: ${failedStatuses}`
+                            `Downloaded ${successfulExports.length} files successfully. Failed to export statuses: ${failedStatuses}`,
                         );
                     }
                 } else {
                     setDownloadError(
-                        result.error || "Failed to download Excel files"
+                        result.error || "Failed to download Excel files",
                     );
                 }
             } else {
@@ -394,7 +394,7 @@ export default function AuthenticatePage() {
                     window.URL.revokeObjectURL(url);
                 } else {
                     setDownloadError(
-                        result.error || "Failed to download Excel file"
+                        result.error || "Failed to download Excel file",
                     );
                 }
             }
@@ -402,7 +402,7 @@ export default function AuthenticatePage() {
             setDownloadError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred during download"
+                    : "Unknown error occurred during download",
             );
         } finally {
             setDownloadingExcel(false);
@@ -418,7 +418,7 @@ export default function AuthenticatePage() {
 
         if (useSampleData) {
             setDownloadError(
-                "Excel export is not available for sample data. Please switch to Live API mode."
+                "Excel export is not available for sample data. Please switch to Live API mode.",
             );
             return;
         }
@@ -435,14 +435,14 @@ export default function AuthenticatePage() {
             // Check if date range spans multiple months
             const isMultiMonth = isDateRangeMultiMonth(
                 searchParams.startDate,
-                searchParams.endDate
+                searchParams.endDate,
             );
 
             if (isMultiMonth) {
                 // Split date range into monthly chunks
                 const monthlyRanges = splitDateRangeByMonth(
                     searchParams.startDate,
-                    searchParams.endDate
+                    searchParams.endDate,
                 );
 
                 // Initialize progress tracking
@@ -475,46 +475,50 @@ export default function AuthenticatePage() {
 
                         // Date range for this month
                         const formattedStartDate = formatDateForAPI(
-                            range.startDate
+                            range.startDate,
                         );
                         const formattedEndDate = formatDateForAPI(
-                            range.endDate
+                            range.endDate,
                         );
                         monthlySearchParts.push(
-                            `tdlap=ge=${formattedStartDate}T00:00:00`
+                            `tdlap=ge=${formattedStartDate}T00:00:00`,
                         );
                         monthlySearchParts.push(
-                            `tdlap=le=${formattedEndDate}T23:59:59`
+                            `tdlap=le=${formattedEndDate}T23:59:59`,
                         );
 
                         // Add other search parameters (status, invoice number, etc.)
                         if (searchParams.status && searchParams.status !== "") {
                             monthlySearchParts.push(
-                                `ttxly==${searchParams.status}`
+                                `ttxly==${searchParams.status}`,
                             );
                         }
                         if (searchParams.invoiceNumber) {
                             monthlySearchParts.push(
-                                `shdon==${searchParams.invoiceNumber}`
+                                `shdon==${searchParams.invoiceNumber}`,
                             );
                         }
                         if (searchParams.sellerTaxId) {
                             monthlySearchParts.push(
-                                `nbmst==${searchParams.sellerTaxId}`
+                                `nbmst==${searchParams.sellerTaxId}`,
                             );
                         }
                         if (searchParams.minAmount) {
                             monthlySearchParts.push(
-                                `tgtttbso=ge=${searchParams.minAmount}`
+                                `tgtttbso=ge=${searchParams.minAmount}`,
                             );
                         }
                         if (searchParams.maxAmount) {
                             monthlySearchParts.push(
-                                `tgtttbso=le=${searchParams.maxAmount}`
+                                `tgtttbso=le=${searchParams.maxAmount}`,
                             );
                         }
 
                         const monthlySearchQuery = monthlySearchParts.join(";");
+
+                        console.log(
+                            "monthlySearchQuery: " + monthlySearchQuery,
+                        );
 
                         // Prepare date range for filename
                         const dateRange = {
@@ -531,7 +535,7 @@ export default function AuthenticatePage() {
 
                         const result = await exportCombinedExcelWorkbook(
                             exportRequest,
-                            dateRange
+                            dateRange,
                         );
 
                         if (result.success && result.blob) {
@@ -543,7 +547,7 @@ export default function AuthenticatePage() {
                                 result.filename ||
                                 `Combined_Invoice_Report_${range.monthLabel.replace(
                                     " ",
-                                    "_"
+                                    "_",
                                 )}.xlsx`;
                             document.body.appendChild(link);
                             link.click();
@@ -555,14 +559,14 @@ export default function AuthenticatePage() {
                             failedDownloads.push(
                                 `${range.monthLabel}: ${
                                     result.error || "Unknown error"
-                                }`
+                                }`,
                             );
                         }
 
                         // Add delay between downloads to avoid overwhelming the server
                         if (i < monthlyRanges.length - 1) {
                             await new Promise((resolve) =>
-                                setTimeout(resolve, 1000)
+                                setTimeout(resolve, 1000),
                             );
                         }
                     } catch (error) {
@@ -571,7 +575,7 @@ export default function AuthenticatePage() {
                                 ? error.message
                                 : "Unknown error";
                         failedDownloads.push(
-                            `${range.monthLabel}: ${errorMessage}`
+                            `${range.monthLabel}: ${errorMessage}`,
                         );
                     }
                 }
@@ -593,14 +597,14 @@ export default function AuthenticatePage() {
                         `Downloaded ${successfulDownloads.length} of ${
                             monthlyRanges.length
                         } monthly reports. Failed: ${failedDownloads.join(
-                            ", "
-                        )}`
+                            ", ",
+                        )}`,
                     );
                 } else {
                     setDownloadError(
                         `All monthly downloads failed: ${failedDownloads.join(
-                            ", "
-                        )}`
+                            ", ",
+                        )}`,
                     );
                 }
             } else {
@@ -627,7 +631,7 @@ export default function AuthenticatePage() {
 
                 const result = await exportCombinedExcelWorkbook(
                     exportRequest,
-                    dateRange
+                    dateRange,
                 );
 
                 if (result.success && result.blob) {
@@ -643,7 +647,8 @@ export default function AuthenticatePage() {
                     window.URL.revokeObjectURL(url);
                 } else {
                     setDownloadError(
-                        result.error || "Failed to download combined Excel file"
+                        result.error ||
+                            "Failed to download combined Excel file",
                     );
                 }
             }
@@ -651,7 +656,7 @@ export default function AuthenticatePage() {
             setDownloadError(
                 error instanceof Error
                     ? error.message
-                    : "Unknown error occurred during download"
+                    : "Unknown error occurred during download",
             );
         } finally {
             setDownloadingExcel(false);
@@ -752,7 +757,7 @@ export default function AuthenticatePage() {
 
     const splitDateRangeByMonth = (
         startDate: Date,
-        endDate: Date
+        endDate: Date,
     ): Array<{
         startDate: Date;
         endDate: Date;
@@ -771,12 +776,12 @@ export default function AuthenticatePage() {
             const monthStart = new Date(
                 current.getFullYear(),
                 current.getMonth(),
-                1
+                1,
             );
             const monthEnd = new Date(
                 current.getFullYear(),
                 current.getMonth() + 1,
-                0
+                0,
             );
 
             // Use the actual start date for the first month and actual end date for the last month
@@ -1018,7 +1023,7 @@ export default function AuthenticatePage() {
                                         !captchaData?.data?.key ||
                                         !solverResult?.success
                                         ? "bg-gray-400 cursor-not-allowed text-white"
-                                        : "bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg"
+                                        : "bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg",
                                 )}
                             >
                                 {authenticating ? (
@@ -1062,7 +1067,7 @@ export default function AuthenticatePage() {
                                 "rounded-xl p-6 border",
                                 authResult.success
                                     ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-                                    : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+                                    : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
                             )}
                         >
                             <div className="flex items-center">
@@ -1071,7 +1076,7 @@ export default function AuthenticatePage() {
                                         "text-xl mr-3",
                                         authResult.success
                                             ? "text-green-600 dark:text-green-400"
-                                            : "text-red-600 dark:text-red-400"
+                                            : "text-red-600 dark:text-red-400",
                                     )}
                                 >
                                     {authResult.success ? "✅" : "❌"}
@@ -1082,7 +1087,7 @@ export default function AuthenticatePage() {
                                             "text-lg font-semibold",
                                             authResult.success
                                                 ? "text-green-800 dark:text-green-200"
-                                                : "text-red-800 dark:text-red-200"
+                                                : "text-red-800 dark:text-red-200",
                                         )}
                                     >
                                         {authResult.success
@@ -1094,7 +1099,7 @@ export default function AuthenticatePage() {
                                             "mt-1",
                                             authResult.success
                                                 ? "text-green-600 dark:text-green-400"
-                                                : "text-red-600 dark:text-red-400"
+                                                : "text-red-600 dark:text-red-400",
                                         )}
                                     >
                                         {authResult.success
@@ -1129,7 +1134,7 @@ export default function AuthenticatePage() {
                                                 type="button"
                                                 onClick={() =>
                                                     copyToClipboard(
-                                                        authResult.token || ""
+                                                        authResult.token || "",
                                                     )
                                                 }
                                                 className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
@@ -1156,7 +1161,7 @@ export default function AuthenticatePage() {
                                             <div className="text-purple-800 dark:text-purple-200 font-mono text-xs">
                                                 {authResult.timestamp
                                                     ? new Date(
-                                                          authResult.timestamp
+                                                          authResult.timestamp,
                                                       ).toLocaleString()
                                                     : "N/A"}
                                             </div>
@@ -1219,7 +1224,7 @@ export default function AuthenticatePage() {
                                             checked={useSampleData}
                                             onChange={(e) =>
                                                 setUseSampleData(
-                                                    e.target.checked
+                                                    e.target.checked,
                                                 )
                                             }
                                             className="sr-only peer"
@@ -1391,7 +1396,7 @@ export default function AuthenticatePage() {
                                                                 minAmount:
                                                                     e.target
                                                                         .value,
-                                                            })
+                                                            }),
                                                         )
                                                     }
                                                     placeholder="e.g., 100000"
@@ -1414,7 +1419,7 @@ export default function AuthenticatePage() {
                                                                 maxAmount:
                                                                     e.target
                                                                         .value,
-                                                            })
+                                                            }),
                                                         )
                                                     }
                                                     placeholder="e.g., 10000000"
@@ -1475,8 +1480,8 @@ export default function AuthenticatePage() {
                                                 useSampleData
                                                     ? "Excel export is not available for sample data"
                                                     : !authResult?.token
-                                                    ? "Authentication required"
-                                                    : "Download separate Excel files for each status"
+                                                      ? "Authentication required"
+                                                      : "Download separate Excel files for each status"
                                             }
                                         >
                                             {downloadingExcel ? (
@@ -1504,8 +1509,8 @@ export default function AuthenticatePage() {
                                                 useSampleData
                                                     ? "Excel export is not available for sample data"
                                                     : !authResult?.token
-                                                    ? "Authentication required"
-                                                    : "Download combined Excel workbook with separate worksheets for each status"
+                                                      ? "Authentication required"
+                                                      : "Download combined Excel workbook with separate worksheets for each status"
                                             }
                                         >
                                             {downloadingExcel ? (
@@ -1536,7 +1541,7 @@ export default function AuthenticatePage() {
                                                         searchParams.endDate &&
                                                         isDateRangeMultiMonth(
                                                             searchParams.startDate,
-                                                            searchParams.endDate
+                                                            searchParams.endDate,
                                                         ) && (
                                                             <span className="ml-2 text-xs bg-yellow-500 text-yellow-900 px-2 py-1 rounded-full">
                                                                 Multi-Month
@@ -1561,8 +1566,8 @@ export default function AuthenticatePage() {
                                             useSampleData
                                                 ? "Excel export is not available for sample data"
                                                 : !authResult?.token
-                                                ? "Authentication required"
-                                                : "Download invoices as Excel file"
+                                                  ? "Authentication required"
+                                                  : "Download invoices as Excel file"
                                         }
                                     >
                                         {downloadingExcel ? (
@@ -1698,7 +1703,7 @@ export default function AuthenticatePage() {
                                                         </span>
                                                         <div className="text-green-700 dark:text-green-300 ml-4">
                                                             {multiMonthProgress.successfulDownloads.join(
-                                                                ", "
+                                                                ", ",
                                                             )}
                                                         </div>
                                                     </div>
@@ -1719,7 +1724,7 @@ export default function AuthenticatePage() {
                                                         </span>
                                                         <div className="text-red-700 dark:text-red-300 ml-4">
                                                             {multiMonthProgress.failedDownloads.join(
-                                                                ", "
+                                                                ", ",
                                                             )}
                                                         </div>
                                                     </div>
@@ -1737,7 +1742,7 @@ export default function AuthenticatePage() {
                                             "rounded-lg p-4 border",
                                             invoiceResult.success
                                                 ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-                                                : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+                                                : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
                                         )}
                                     >
                                         <div className="flex items-center">
@@ -1746,7 +1751,7 @@ export default function AuthenticatePage() {
                                                     "text-xl mr-3",
                                                     invoiceResult.success
                                                         ? "text-green-600 dark:text-green-400"
-                                                        : "text-red-600 dark:text-red-400"
+                                                        : "text-red-600 dark:text-red-400",
                                                 )}
                                             >
                                                 {invoiceResult.success
@@ -1759,7 +1764,7 @@ export default function AuthenticatePage() {
                                                         "font-semibold",
                                                         invoiceResult.success
                                                             ? "text-green-800 dark:text-green-200"
-                                                            : "text-red-800 dark:text-red-200"
+                                                            : "text-red-800 dark:text-red-200",
                                                     )}
                                                 >
                                                     {invoiceResult.success
@@ -1771,7 +1776,7 @@ export default function AuthenticatePage() {
                                                         "text-sm mt-1",
                                                         invoiceResult.success
                                                             ? "text-green-600 dark:text-green-400"
-                                                            : "text-red-600 dark:text-red-400"
+                                                            : "text-red-600 dark:text-red-400",
                                                     )}
                                                 >
                                                     {invoiceResult.success
@@ -1851,7 +1856,7 @@ export default function AuthenticatePage() {
                                                                             ? Array.isArray(
                                                                                   invoiceResult
                                                                                       .combinedResults
-                                                                                      .status5
+                                                                                      .status5,
                                                                               )
                                                                                 ? invoiceResult
                                                                                       .combinedResults
@@ -1880,7 +1885,7 @@ export default function AuthenticatePage() {
                                                                             ? Array.isArray(
                                                                                   invoiceResult
                                                                                       .combinedResults
-                                                                                      .status6
+                                                                                      .status6,
                                                                               )
                                                                                 ? invoiceResult
                                                                                       .combinedResults
@@ -1909,7 +1914,7 @@ export default function AuthenticatePage() {
                                                                             ? Array.isArray(
                                                                                   invoiceResult
                                                                                       .combinedResults
-                                                                                      .status8
+                                                                                      .status8,
                                                                               )
                                                                                 ? invoiceResult
                                                                                       .combinedResults
@@ -1983,7 +1988,7 @@ export default function AuthenticatePage() {
                                                         // Combined results from all statuses
                                                         invoicesToDisplay =
                                                             getAllInvoicesFromCombined(
-                                                                invoiceResult.combinedResults
+                                                                invoiceResult.combinedResults,
                                                             );
                                                     } else if (
                                                         invoiceResult.data.datas
@@ -2044,7 +2049,7 @@ export default function AuthenticatePage() {
                                                                             {invoicesToDisplay.map(
                                                                                 (
                                                                                     invoice: any,
-                                                                                    index: number
+                                                                                    index: number,
                                                                                 ) => (
                                                                                     <tr
                                                                                         key={
@@ -2088,7 +2093,7 @@ export default function AuthenticatePage() {
                                                                                         <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
                                                                                             {invoice.tdlap
                                                                                                 ? new Date(
-                                                                                                      invoice.tdlap
+                                                                                                      invoice.tdlap,
                                                                                                   ).toLocaleDateString()
                                                                                                 : "N/A"}
                                                                                         </td>
@@ -2112,9 +2117,9 @@ export default function AuthenticatePage() {
                                                                                                         "5"
                                                                                                             ? "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-200"
                                                                                                             : invoice.sourceStatus ===
-                                                                                                              "6"
-                                                                                                            ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-200"
-                                                                                                            : "bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-200"
+                                                                                                                "6"
+                                                                                                              ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-200"
+                                                                                                              : "bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-200"
                                                                                                     }`}
                                                                                                 >
                                                                                                     Status{" "}
@@ -2125,7 +2130,7 @@ export default function AuthenticatePage() {
                                                                                             </td>
                                                                                         )}
                                                                                     </tr>
-                                                                                )
+                                                                                ),
                                                                             )}
                                                                         </tbody>
                                                                     </table>
@@ -2149,7 +2154,7 @@ export default function AuthenticatePage() {
                                                                 {JSON.stringify(
                                                                     invoiceResult.data,
                                                                     null,
-                                                                    2
+                                                                    2,
                                                                 )}
                                                             </pre>
                                                         </div>
@@ -2180,7 +2185,7 @@ export default function AuthenticatePage() {
                                                 <div className="text-gray-800 dark:text-gray-200 font-mono text-xs">
                                                     {invoiceResult.timestamp
                                                         ? new Date(
-                                                              invoiceResult.timestamp
+                                                              invoiceResult.timestamp,
                                                           ).toLocaleString()
                                                         : "N/A"}
                                                 </div>

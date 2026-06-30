@@ -36,18 +36,16 @@ async function downloadExcelForStatus(
     try {
         // Determine endpoint for each status
         let baseEndpoint: string;
-        if (status === "6" || status === "8") {
-            // For status 6 and 8, use the sco-query endpoint
+        if (status === "8") {
             baseEndpoint =
                 "https://hoadondientu.gdt.gov.vn/api/sco-query/invoices/export-excel-sold";
         } else {
-            // For status 5 and other statuses, use the query endpoint
             baseEndpoint =
                 "https://hoadondientu.gdt.gov.vn/api/query/invoices/export-excel-sold";
         }
 
         const urlParams = new URLSearchParams();
-        urlParams.append("sort", "tdlap:desc,khmshdon:asc,shdon:desc");
+        urlParams.append("sort", "tdlap:desc");
         urlParams.append("type", "purchase");
 
         if (queryParams?.search) {
