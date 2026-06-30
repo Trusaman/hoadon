@@ -705,7 +705,7 @@ export default function AuthenticatePage() {
 
         // Status filter - only add if a specific status is selected (not "All Statuses")
         if (searchParams.status && searchParams.status !== "") {
-            searchParts.push(`ttxly==${searchParams.status}`);
+            searchParts.push(`ttxly==${searchParams.status}%20%20%20%20`);
         }
 
         // Invoice number
