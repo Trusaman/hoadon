@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
@@ -16,13 +16,15 @@ import {
     type CaptchaSolverResult,
     type InvoiceQueryResponse,
     type ExcelExportRequest,
+    type InvoiceRecord,
+    type CombinedInvoiceResults,
 } from "@/lib/captcha-api";
 import sampleResult from "../../../sample-result.json";
 import { DateRangePicker } from "@/components/ui/date-picker";
 
 interface AuthenticationResponse {
     success: boolean;
-    data?: any;
+    data?: unknown;
     token?: string;
     error?: string;
     status?: number;
@@ -103,38 +105,9 @@ export default function AuthenticatePage() {
         };
     });
 
-    // Fetch captcha
-    const handleFetchCaptcha = async () => {
-        setCaptchaLoading(true);
-        setCaptchaError(null);
-        setSolverResult(null);
-        setSolverError(null);
-
-        try {
-            const response = await fetchCaptcha();
-
-            if (response.success && isValidCaptchaResponse(response)) {
-                setCaptchaData(response);
-                // Auto-solve the captcha
-                handleSolveCaptcha(response.data?.rawSvg);
-            } else {
-                setCaptchaError(response.error || "Failed to fetch captcha");
-            }
-        } catch (error) {
-            setCaptchaError(
-                error instanceof Error
-                    ? error.message
-                    : "Unknown error occurred",
-            );
-        } finally {
-            setCaptchaLoading(false);
-        }
-    };
-
     // Solve captcha
-    const handleSolveCaptcha = async (svgContent?: string) => {
-        const svg = svgContent || captchaData?.data?.rawSvg;
-        if (!svg) {
+    const handleSolveCaptcha = useCallback(async (svgContent?: string) => {
+        if (!svgContent) {
             setSolverError("No SVG content available to solve");
             return;
         }
@@ -143,7 +116,7 @@ export default function AuthenticatePage() {
         setSolverError(null);
 
         try {
-            const result = await solveCaptcha(svg);
+            const result = await solveCaptcha(svgContent);
             setSolverResult(result);
 
             if (!result.success && result.error) {
@@ -158,7 +131,35 @@ export default function AuthenticatePage() {
         } finally {
             setSolving(false);
         }
-    };
+    }, []);
+
+    // Fetch captcha
+    const handleFetchCaptcha = useCallback(async () => {
+        setCaptchaLoading(true);
+        setCaptchaError(null);
+        setSolverResult(null);
+        setSolverError(null);
+
+        try {
+            const response = await fetchCaptcha();
+
+            if (response.success && isValidCaptchaResponse(response)) {
+                setCaptchaData(response);
+                // Auto-solve the captcha
+                await handleSolveCaptcha(response.data?.rawSvg);
+            } else {
+                setCaptchaError(response.error || "Failed to fetch captcha");
+            }
+        } catch (error) {
+            setCaptchaError(
+                error instanceof Error
+                    ? error.message
+                    : "Unknown error occurred",
+            );
+        } finally {
+            setCaptchaLoading(false);
+        }
+    }, [handleSolveCaptcha]);
 
     // Authenticate
     const handleAuthenticate = async (e: React.FormEvent) => {
@@ -516,10 +517,6 @@ export default function AuthenticatePage() {
 
                         const monthlySearchQuery = monthlySearchParts.join(";");
 
-                        console.log(
-                            "monthlySearchQuery: " + monthlySearchQuery,
-                        );
-
                         // Prepare date range for filename
                         const dateRange = {
                             startDate: range.startDate.toISOString(),
@@ -665,8 +662,8 @@ export default function AuthenticatePage() {
 
     // Auto-fetch captcha on load
     useEffect(() => {
-        handleFetchCaptcha();
-    }, []);
+        void handleFetchCaptcha();
+    }, [handleFetchCaptcha]);
 
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
@@ -811,26 +808,28 @@ export default function AuthenticatePage() {
     };
 
     // Helper function to get all invoices from combined results
-    const getAllInvoicesFromCombined = (combinedResults: any) => {
-        const allInvoices: any[] = [];
+    const getAllInvoicesFromCombined = (
+        combinedResults: CombinedInvoiceResults,
+    ): InvoiceRecord[] => {
+        const allInvoices: InvoiceRecord[] = [];
 
         // Add invoices from status 5
         if (combinedResults.status5?.datas) {
-            combinedResults.status5.datas.forEach((invoice: any) => {
+            combinedResults.status5.datas.forEach((invoice) => {
                 allInvoices.push({ ...invoice, sourceStatus: "5" });
             });
         }
 
         // Add invoices from status 6
         if (combinedResults.status6?.datas) {
-            combinedResults.status6.datas.forEach((invoice: any) => {
+            combinedResults.status6.datas.forEach((invoice) => {
                 allInvoices.push({ ...invoice, sourceStatus: "6" });
             });
         }
 
         // Add invoices from status 8
         if (combinedResults.status8?.datas) {
-            combinedResults.status8.datas.forEach((invoice: any) => {
+            combinedResults.status8.datas.forEach((invoice) => {
                 allInvoices.push({ ...invoice, sourceStatus: "8" });
             });
         }
@@ -999,7 +998,7 @@ export default function AuthenticatePage() {
                                                 🖼️
                                             </div>
                                             <p className="text-gray-600 dark:text-gray-400">
-                                                Click "New Captcha" to load
+                                                Click &quot;New Captcha&quot; to load
                                             </p>
                                         </div>
                                     )}
@@ -1257,9 +1256,9 @@ export default function AuthenticatePage() {
                                 {useSampleData && (
                                     <div className="bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
                                         <p className="text-yellow-800 dark:text-yellow-200 text-sm">
-                                            ⚠️ Note: Search filters don't affect
-                                            sample data results. Switch to "Live
-                                            API" to use custom search
+                                            ⚠️ Note: Search filters don&apos;t affect
+                                            sample data results. Switch to &quot;Live
+                                            API&quot; to use custom search
                                             parameters.
                                         </p>
                                     </div>
@@ -1979,7 +1978,7 @@ export default function AuthenticatePage() {
                                                 {/* Invoice Table */}
                                                 {(() => {
                                                     // Determine which invoices to display
-                                                    let invoicesToDisplay: any[] =
+                                                    let invoicesToDisplay: InvoiceRecord[] =
                                                         [];
 
                                                     if (
@@ -2048,7 +2047,7 @@ export default function AuthenticatePage() {
                                                                         <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                                                                             {invoicesToDisplay.map(
                                                                                 (
-                                                                                    invoice: any,
+                                                                                    invoice: InvoiceRecord,
                                                                                     index: number,
                                                                                 ) => (
                                                                                     <tr

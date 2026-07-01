@@ -1,17 +1,24 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import https from "https";
 import axios from "axios";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const preferredRegion = ["sin1", "hnd1"];
+export const maxDuration = 30;
 
 // Create a custom agent to bypass SSL certificate verification
 const httpsAgent = new https.Agent({
     rejectUnauthorized: false,
 });
 
+const requestTimeoutMs = 15_000;
+
 /**
  * API route to fetch captcha token from Vietnamese tax authority
  * This handles CORS issues by acting as a server-side proxy
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
     const tokenUrl = "https://hoadondientu.gdt.gov.vn/api/captcha";
 
     try {
@@ -32,6 +39,7 @@ export async function GET(request: NextRequest) {
                 "Cache-Control": "no-cache",
                 Pragma: "no-cache",
             },
+            timeout: requestTimeoutMs,
         });
 
         // Get the content type from the response
@@ -65,24 +73,23 @@ export async function GET(request: NextRequest) {
 
         // Handle axios specific errors
         if (axios.isAxiosError(error)) {
-            return NextResponse.json(
-                {
-                    error: "Failed to fetch captcha token",
-                    status: error.response?.status || 500,
-                    statusText: error.response?.statusText,
-                    details: error.response?.data || error.message,
-                    success: false,
-                    timestamp: new Date().toISOString(),
-                    key: null,
-                    content: null,
-                },
-                { status: error.response?.status || 502 },
-            );
+            return NextResponse.json({
+                error: "Failed to fetch captcha token",
+                upstreamStatus: error.response?.status ?? null,
+                statusText: error.response?.statusText,
+                details: error.response?.data || error.message,
+                code: error.code,
+                success: false,
+                timestamp: new Date().toISOString(),
+                vercelRegion: process.env.VERCEL_REGION ?? null,
+                key: null,
+                content: null,
+            });
         }
 
         // Handle other types of errors
         let errorMessage = "Unknown error occurred";
-        let statusCode = 500;
+        const statusCode = 500;
 
         if (error instanceof Error) {
             errorMessage = error.message;
@@ -105,7 +112,7 @@ export async function GET(request: NextRequest) {
 /**
  * Handle OPTIONS request for CORS preflight
  */
-export async function OPTIONS(request: NextRequest) {
+export async function OPTIONS() {
     return new NextResponse(null, {
         status: 200,
         headers: {

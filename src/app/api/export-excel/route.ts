@@ -2,16 +2,37 @@ import { NextRequest, NextResponse } from "next/server";
 import https from "https";
 import axios from "axios";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const preferredRegion = ["sin1", "hnd1"];
+export const maxDuration = 30;
+
 // Create a custom agent to bypass SSL certificate verification
 const httpsAgent = new https.Agent({
     rejectUnauthorized: false,
 });
 
+const requestTimeoutMs = 15_000;
+
+type ExportQueryParams = {
+    search?: string;
+};
+
+type ExportSuccess = {
+    status: string;
+    success: true;
+    buffer: ArrayBuffer;
+    filename: string;
+};
+
 /**
  * Handle "All Statuses" export by making requests to all three endpoints
  * and combining the Excel files into a ZIP archive
  */
-async function handleAllStatusesExport(token: string, queryParams: any) {
+async function handleAllStatusesExport(
+    token: string,
+    queryParams?: ExportQueryParams,
+) {
     try {
         const statuses = ["5", "6", "8"];
         const exportPromises = statuses.map(async (status) => {
@@ -60,6 +81,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
                     Pragma: "no-cache",
                 },
                 responseType: "arraybuffer",
+                timeout: requestTimeoutMs,
             });
 
             return {
@@ -73,7 +95,7 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
         const results = await Promise.allSettled(exportPromises);
         const successfulExports = results
             .filter(
-                (result): result is PromiseFulfilledResult<any> =>
+                (result): result is PromiseFulfilledResult<ExportSuccess> =>
                     result.status === "fulfilled" && result.value.success,
             )
             .map((result) => result.value);
@@ -132,17 +154,16 @@ async function handleAllStatusesExport(token: string, queryParams: any) {
         console.error("All statuses export error:", error);
 
         if (axios.isAxiosError(error)) {
-            return NextResponse.json(
-                {
-                    error: "Export request failed",
-                    status: error.response?.status || 500,
-                    statusText: error.response?.statusText,
-                    details: error.response?.data || error.message,
-                    success: false,
-                    timestamp: new Date().toISOString(),
-                },
-                { status: error.response?.status || 502 },
-            );
+            return NextResponse.json({
+                error: "Export request failed",
+                upstreamStatus: error.response?.status ?? null,
+                statusText: error.response?.statusText,
+                details: error.response?.data || error.message,
+                code: error.code,
+                success: false,
+                timestamp: new Date().toISOString(),
+                vercelRegion: process.env.VERCEL_REGION ?? null,
+            });
         }
 
         return NextResponse.json(
@@ -240,6 +261,7 @@ export async function POST(request: NextRequest) {
                 Pragma: "no-cache",
             },
             responseType: "arraybuffer",
+            timeout: requestTimeoutMs,
         });
 
         console.log("Excel export successful:", {
@@ -262,17 +284,16 @@ export async function POST(request: NextRequest) {
         console.error("Excel export error:", error);
 
         if (axios.isAxiosError(error)) {
-            return NextResponse.json(
-                {
-                    error: "Export request failed",
-                    status: error.response?.status || 500,
-                    statusText: error.response?.statusText,
-                    details: error.response?.data || error.message,
-                    success: false,
-                    timestamp: new Date().toISOString(),
-                },
-                { status: error.response?.status || 502 },
-            );
+            return NextResponse.json({
+                error: "Export request failed",
+                upstreamStatus: error.response?.status ?? null,
+                statusText: error.response?.statusText,
+                details: error.response?.data || error.message,
+                code: error.code,
+                success: false,
+                timestamp: new Date().toISOString(),
+                vercelRegion: process.env.VERCEL_REGION ?? null,
+            });
         }
 
         return NextResponse.json(

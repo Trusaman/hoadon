@@ -91,6 +91,7 @@ export default function DashboardPage() {
         }
     }, [
         tokenData?.content,
+        tokenData?.success,
         tokenSolving,
         tokenSolverResult,
         handleSolveTokenContent,

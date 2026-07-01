@@ -1,6 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import https from "https";
 import axios from "axios"; // Using axios for reliable request control
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const preferredRegion = ["sin1", "hnd1"];
+export const maxDuration = 30;
 
 // Create a custom agent to bypass SSL certificate verification.
 // This is the key to fixing the UNABLE_TO_VERIFY_LEAF_SIGNATURE error.
@@ -8,11 +13,13 @@ const httpsAgent = new https.Agent({
     rejectUnauthorized: false,
 });
 
+const requestTimeoutMs = 15_000;
+
 /**
  * API route to proxy captcha requests from Vietnamese tax authority.
  * This handles CORS issues and SSL certificate errors by using a server-side proxy.
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
     const captchaUrl = "https://hoadondientu.gdt.gov.vn/api/captcha";
 
     try {
@@ -38,6 +45,7 @@ export async function GET(request: NextRequest) {
                 "Cache-Control": "no-cache",
                 Pragma: "no-cache",
             },
+            timeout: requestTimeoutMs,
         });
 
         // With axios, the response data is directly available in `response.data`
@@ -75,15 +83,15 @@ export async function GET(request: NextRequest) {
         // Axios provides detailed error objects, which we can use for better logging
         if (axios.isAxiosError(error)) {
             // This will catch network errors, SSL errors, and non-2xx status codes
-            return NextResponse.json(
-                {
-                    error: "Failed to fetch captcha from external service.",
-                    details: error.message,
-                    // Provide status from the remote server if available
-                    status: error.response?.status || 500,
-                },
-                { status: error.response?.status || 502 }, // 502 Bad Gateway is appropriate
-            );
+            return NextResponse.json({
+                success: false,
+                error: "Failed to fetch captcha from external service.",
+                details: error.message,
+                code: error.code,
+                upstreamStatus: error.response?.status ?? null,
+                vercelRegion: process.env.VERCEL_REGION ?? null,
+                timestamp: new Date().toISOString(),
+            });
         }
 
         // Fallback for any other unexpected errors
@@ -99,7 +107,7 @@ export async function GET(request: NextRequest) {
 /**
  * Handle OPTIONS request for CORS preflight
  */
-export async function OPTIONS(request: NextRequest) {
+export async function OPTIONS() {
     return new NextResponse(null, {
         status: 200,
         headers: {

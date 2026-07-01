@@ -25,12 +25,49 @@ export interface CaptchaSolverResult {
     timestamp: string;
 }
 
+export type InvoiceRecord = {
+    id?: string | number;
+    khhdon?: string;
+    shdon?: string | number;
+    nbmst?: string;
+    nbten?: string;
+    nbdchi?: string;
+    tdlap?: string;
+    tgtcthue?: number;
+    tgtthue?: number;
+    tgtttbso?: number;
+    sourceStatus?: string;
+};
+
+export type InvoiceData = {
+    datas?: InvoiceRecord[];
+    content?: InvoiceRecord[];
+    total?: number;
+    totalElements?: number;
+    time?: number;
+    [key: string]: unknown;
+};
+
+export type InvoiceQueryParams = {
+    sort?: string;
+    size?: string;
+    search?: string;
+};
+
+export type CombinedInvoiceResults = {
+    status5: InvoiceData | null;
+    status6: InvoiceData | null;
+    status8: InvoiceData | null;
+    totalCount: number;
+    endpoints: string[];
+};
+
 export interface CaptchaTokenResponse {
     success: boolean;
     key: string | null;
     content: string | null;
     timestamp: string;
-    data?: any;
+    data?: unknown;
     error?: string;
     type?: string;
 }
@@ -44,7 +81,7 @@ export interface AuthenticationRequest {
 
 export interface AuthenticationResponse {
     success: boolean;
-    data?: any;
+    data?: unknown;
     token?: string;
     error?: string;
     status?: number;
@@ -61,11 +98,7 @@ export interface AuthenticationResponse {
 export interface InvoiceQueryRequest {
     token: string;
     status?: string; // Invoice status to determine which endpoint to use
-    queryParams?: {
-        sort?: string;
-        size?: string;
-        search?: string;
-    };
+    queryParams?: InvoiceQueryParams;
 }
 
 export interface ExcelExportRequest {
@@ -87,22 +120,16 @@ export interface ExcelExportResponse {
 
 export interface InvoiceQueryResponse {
     success: boolean;
-    data?: any;
+    data?: InvoiceData | null;
     error?: string;
     status?: number;
     statusText?: string;
     details?: string;
     timestamp?: string;
-    queryParams?: any;
+    queryParams?: InvoiceQueryParams;
     url?: string;
     contentType?: string;
-    combinedResults?: {
-        status5?: any;
-        status6?: any;
-        status8?: any;
-        totalCount?: number;
-        endpoints?: string[];
-    };
+    combinedResults?: CombinedInvoiceResults;
 }
 
 export interface CaptchaError {
@@ -487,7 +514,7 @@ export async function queryAllStatusInvoices(
         );
 
         const results = await Promise.allSettled(promises);
-        const combinedData: any = {
+        const combinedData: CombinedInvoiceResults = {
             status5: null,
             status6: null,
             status8: null,
@@ -502,8 +529,13 @@ export async function queryAllStatusInvoices(
             const status = statuses[index];
             if (result.status === "fulfilled" && result.value.success) {
                 hasSuccessfulResult = true;
-                combinedData[`status${status}` as keyof typeof combinedData] =
-                    result.value.data;
+                if (status === "5") {
+                    combinedData.status5 = result.value.data ?? null;
+                } else if (status === "6") {
+                    combinedData.status6 = result.value.data ?? null;
+                } else if (status === "8") {
+                    combinedData.status8 = result.value.data ?? null;
+                }
                 combinedData.endpoints.push(
                     result.value.url || `status-${status}-endpoint`
                 );
@@ -522,7 +554,13 @@ export async function queryAllStatusInvoices(
             } else if (result.status === "fulfilled" && !result.value.success) {
                 errors.push(`Status ${status}: ${result.value.error}`);
             } else if (result.status === "rejected") {
-                errors.push(`Status ${status}: ${result.reason}`);
+                errors.push(
+                    `Status ${status}: ${
+                        result.reason instanceof Error
+                            ? result.reason.message
+                            : String(result.reason)
+                    }`,
+                );
             }
         });
 
@@ -747,7 +785,7 @@ export async function exportCombinedExcelWorkbook(
                 if (errorData.details) {
                     errorMessage += ` - ${errorData.details}`;
                 }
-            } catch (parseError) {
+            } catch {
                 console.warn("Could not parse error response as JSON");
             }
 

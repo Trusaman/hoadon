@@ -2,10 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import https from "https";
 import axios from "axios";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const preferredRegion = ["sin1", "hnd1"];
+export const maxDuration = 30;
+
 // Create a custom agent to bypass SSL certificate verification
 const httpsAgent = new https.Agent({
     rejectUnauthorized: false,
 });
+
+const requestTimeoutMs = 15_000;
 
 /**
  * API route to query invoices from Vietnamese Tax Authority
@@ -103,6 +110,7 @@ export async function POST(request: NextRequest) {
                 "Cache-Control": "no-cache",
                 Pragma: "no-cache",
             },
+            timeout: requestTimeoutMs,
         });
 
         console.log("Invoice query successful:", {
@@ -127,17 +135,16 @@ export async function POST(request: NextRequest) {
 
         // Handle axios specific errors
         if (axios.isAxiosError(error)) {
-            return NextResponse.json(
-                {
-                    error: "Invoice query failed",
-                    status: error.response?.status || 500,
-                    statusText: error.response?.statusText,
-                    details: error.response?.data || error.message,
-                    success: false,
-                    timestamp: new Date().toISOString(),
-                },
-                { status: error.response?.status || 502 },
-            );
+            return NextResponse.json({
+                error: "Invoice query failed",
+                upstreamStatus: error.response?.status ?? null,
+                statusText: error.response?.statusText,
+                details: error.response?.data || error.message,
+                code: error.code,
+                success: false,
+                timestamp: new Date().toISOString(),
+                vercelRegion: process.env.VERCEL_REGION ?? null,
+            });
         }
 
         // Handle other types of errors

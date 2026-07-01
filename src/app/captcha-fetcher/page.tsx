@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
     fetchCaptcha,
@@ -174,7 +175,7 @@ export default function CaptchaFetcher() {
                         Vietnamese Tax Authority Captcha Fetcher & Solver
                     </h1>
                     <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                        Fetch captcha images from the Vietnamese tax authority's
+                        Fetch captcha images from the Vietnamese tax authority&apos;s
                         system (hoadondientu.gdt.gov.vn) and automatically solve
                         them using our integrated SVG captcha solver. Perfect
                         for developers testing captcha integration workflows.
@@ -341,7 +342,7 @@ export default function CaptchaFetcher() {
                                             🖼️
                                         </div>
                                         <p className="text-gray-600 dark:text-gray-400">
-                                            Click "Fetch New Captcha" to load an
+                                            Click &quot;Fetch New Captcha&quot; to load an
                                             image
                                         </p>
                                     </div>
@@ -450,7 +451,7 @@ export default function CaptchaFetcher() {
                                                 </span>
                                             ) : (
                                                 <span className="text-gray-500 dark:text-gray-400 text-sm">
-                                                    Click "Solve Captcha" to get
+                                                    Click &quot;Solve Captcha&quot; to get
                                                     result
                                                 </span>
                                             )}
@@ -512,24 +513,18 @@ export default function CaptchaFetcher() {
                             Explore More Tools
                         </h3>
                         <div className="flex flex-wrap justify-center gap-4">
-                            <a
-                                href="/helpers-demo"
-                                className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-                            >
-                                📚 Helper Functions Demo
-                            </a>
-                            <a
+                            <Link
                                 href="/captcha-solver"
                                 className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                             >
                                 🧩 SVG Captcha Solver
-                            </a>
-                            <a
+                            </Link>
+                            <Link
                                 href="/"
                                 className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                             >
                                 🏠 Home
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

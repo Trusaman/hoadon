@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CaptchaSolver } from "./svg-captcha-solver";
 
@@ -29,7 +30,7 @@ export default function CaptchaSolverPage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Example captchas for testing - designed to work with the actual CaptchaSolver algorithm
-    const exampleCaptchas: ExampleCaptcha[] = [
+    const exampleCaptchas: ExampleCaptcha[] = useMemo(() => [
         {
             id: "example1",
             name: "Simple Numbers",
@@ -65,7 +66,7 @@ export default function CaptchaSolverPage() {
       </svg>`,
             expectedResult: "AH8B",
         },
-    ];
+    ], []);
 
     // SVG validation function (reused from helpers demo)
     const validateSVGInput = useCallback((input: string): ValidationResult => {
@@ -126,7 +127,9 @@ export default function CaptchaSolverPage() {
         } catch (error) {
             return {
                 isValid: false,
-                error: "Failed to parse SVG: " + (error as Error).message,
+                error:
+                    "Failed to parse SVG: " +
+                    (error instanceof Error ? error.message : "Unknown error"),
             };
         }
     }, []);
@@ -226,7 +229,10 @@ export default function CaptchaSolverPage() {
             setSolverResult(result);
         } catch (error) {
             console.error("Captcha solving error:", error);
-            setError("Failed to solve captcha: " + (error as Error).message);
+            setError(
+                "Failed to solve captcha: " +
+                    (error instanceof Error ? error.message : "Unknown error"),
+            );
         } finally {
             setIsProcessing(false);
         }
@@ -267,18 +273,18 @@ export default function CaptchaSolverPage() {
 
                     {/* Navigation Links */}
                     <div className="flex justify-center gap-4">
-                        <a
-                            href="/helpers-demo"
+                        <Link
+                            href="/captcha-fetcher"
                             className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
                         >
-                            🔧 Helper Functions Demo
-                        </a>
-                        <a
+                            🌐 Captcha Fetcher
+                        </Link>
+                        <Link
                             href="/"
                             className="inline-flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium"
                         >
                             🏠 Back to Home
-                        </a>
+                        </Link>
                     </div>
                 </header>
 
@@ -554,7 +560,7 @@ export default function CaptchaSolverPage() {
                                     (required for solving)
                                 </li>
                                 <li>
-                                    3. Click "Solve Captcha" to process the
+                                    3. Click &quot;Solve Captcha&quot; to process the
                                     image
                                 </li>
                                 <li>

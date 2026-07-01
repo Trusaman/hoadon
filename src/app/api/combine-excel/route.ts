@@ -3,10 +3,17 @@ import * as XLSX from "xlsx";
 import https from "https";
 import axios from "axios";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const preferredRegion = ["sin1", "hnd1"];
+export const maxDuration = 30;
+
 // Create a custom agent to bypass SSL certificate verification
 const httpsAgent = new https.Agent({
     rejectUnauthorized: false,
 });
+
+const requestTimeoutMs = 15_000;
 
 interface CombineExcelRequest {
     token: string;
@@ -91,6 +98,7 @@ async function downloadExcelForStatus(
                 Pragma: "no-cache",
             },
             responseType: "arraybuffer",
+            timeout: requestTimeoutMs,
         });
 
         return { success: true, buffer: response.data };
